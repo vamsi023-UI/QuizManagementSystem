@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="QUIZ ARENA - a gaming-inspired Java OOP quiz demo with a local question bank, timer and progress tracking.">
+  <title>QUIZ ARENA | Java OOP Quiz Game</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Inline SVG icon sprite (no external icon library needed) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.8 4.8L18.5 9.5l-4.7 1.7L12 16l-1.8-4.8L5.5 9.5l4.7-1.7L12 3Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V11"/><path d="M10 20V5"/><path d="M16 20v-8"/><path d="M22 20H2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5-12-7.5Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v1a4 4 0 0 0 4 4"/><path d="M17 6h3v1a4 4 0 0 1-4 4"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-4"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 4"/><path d="M20 20v-4h-4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m13.5 5-3 14"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.7 7-6.5 0-3-2-5-3.6-7C14.2 6.8 14 4.5 12 2c-.6 3-3 4.6-4.5 7C6 11 5 12.5 5 15.5 5 19.3 8 22 12 22Z"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <div class="sidebar-scrim" id="sidebarScrim"></div>
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#" id="brandHome" aria-label="Quiz Arena home">
+        <span class="brand-mark"><svg class="icon"><use href="#i-bolt"/></svg></span>
+        <span class="brand-text">
+          <strong>QUIZ<span>ARENA</span></strong>
+          <small>SEASON 01 &middot; SOLO</small>
+        </span>
+      </a>
+
+      <div class="nav-label">Arena Navigation</div>
+      <nav class="nav" aria-label="Pages">
+        <button type="button" class="nav-item is-active" data-nav="dashboard" aria-current="page">
+          <svg class="icon"><use href="#i-home"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="create">
+          <svg class="icon"><use href="#i-sparkles"/></svg>
+          <span>Quiz Forge</span>
+          <em class="nav-badge">AI</em>
+        </button>
+        <button type="button" class="nav-item" data-nav="progress">
+          <svg class="icon"><use href="#i-chart"/></svg>
+          <span>Progress</span>
+        </button>
+      </nav>
+
+      <div class="side-goal">
+        <div class="side-goal-head">
+          <span class="mini-label">Season Goal</span>
+          <span class="side-goal-count" id="sideProgressText">0 / 10</span>
+        </div>
+        <div class="progress-track progress-track-sm">
+          <div class="progress-fill" id="sideProgressBar" style="width:0%"></div>
+        </div>
+        <p>Complete 10 rounds to clear Season 01.</p>
+      </div>
+
+      <div class="sidebar-foot">
+        <span class="status-dot"></span>
+        <div>
+          <strong>LOCAL ARENA</strong>
+          <small>Java core &middot; Offline question bank</small>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN PANEL ================= -->
+    <div class="main-panel">
+      <header class="topbar">
+        <button type="button" class="icon-btn mobile-menu-btn" id="menuToggle" aria-label="Open navigation">
+          <svg class="icon"><use href="#i-menu"/></svg>
+        </button>
+        <div class="crumb" id="pageCrumb">Dashboard <span>/</span> Overview</div>
+        <div class="topbar-right">
+          <span class="pill pill-live"><span class="status-dot"></span> Local Demo</span>
+          <div class="player-chip" title="Local player profile">
+            <span class="player-avatar">P1</span>
+            <span class="player-meta"><small>PLAYER</small><strong>Player One</strong></span>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- ================= DASHBOARD ================= -->
+        <section class="view is-active" id="view-dashboard" data-view="dashboard">
+          <div class="hero">
+            <div class="hero-copy">
+              <div class="eyebrow"><span class="eyebrow-line"></span> SOLO ARENA &middot; SEASON 01</div>
+              <h1>QUIZ <span>ARENA</span></h1>
+              <p class="hero-text">Step into the neon grid. Test your Java instincts against the clock, unlock your rank, and turn every round into progress.</p>
+              <div class="hero-actions">
+                <button type="button" class="btn btn-primary btn-lg" id="startQuizBtn">
+                  <svg class="icon"><use href="#i-play"/></svg> Start Quiz
+                </button>
+                <button type="button" class="btn btn-ghost btn-lg" data-go="progress">
+                  <svg class="icon"><use href="#i-chart"/></svg> View Progress
+                </button>
+              </div>
+              <div class="hero-meta">
+                <span><svg class="icon"><use href="#i-bolt"/></svg> 5 questions / round</span>
+                <span><svg class="icon"><use href="#i-clock"/></svg> Live countdown</span>
+                <span><svg class="icon"><use href="#i-shield"/></svg> Instant review</span>
+              </div>
+            </div>
+
+            <div class="rank-hud" aria-label="Current arena rank">
+              <div class="hud-head">
+                <span class="mini-label">Arena Rank</span>
+                <span class="pill pill-live"><span class="status-dot"></span> LIVE</span>
+              </div>
+              <div class="ring-wrap">
+                <svg class="ring ring-hero" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="ring-track" cx="60" cy="60" r="50"></circle>
+                  <circle class="ring-fill" id="heroRing" cx="60" cy="60" r="50"></circle>
+                </svg>
+                <div class="ring-center">
+                  <strong id="heroAvg">0%</strong>
+                  <span>AVG SCORE</span>
+                </div>
+              </div>
+              <div class="rank-name" id="heroRank">ROOKIE</div>
+              <p class="rank-hint" id="heroRankHint">Play your first round to start ranking up.</p>
+              <div class="hud-stats">
+                <div><small>ROUNDS</small><strong id="heroRounds">0</strong></div>
+                <div><small>BEST</small><strong id="heroBest">0%</strong></div>
+                <div><small>STREAK</small><strong id="heroStreak">0</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <div>
+              <div class="eyebrow">Player Stats</div>
+              <h2>Your arena snapshot</h2>
+            </div>
+            <span class="section-note">Saved locally in this browser</span>
+          </div>
+          <div class="stats-grid" id="dashboardStats"></div>
+
+          <div class="section-head">
+            <div>
+              <div class="eyebrow">Game Loop</div>
+              <h2>How the arena works</h2>
+            </div>
+          </div>
+          <div class="how-grid">
+            <article class="panel how-card">
+              <span class="step-num">01</span>
+              <div class="how-icon"><svg class="icon"><use href="#i-sparkles"/></svg></div>
+              <h3>Pick your arena</h3>
+              <p>Choose a topic and difficulty in the Quiz Forge. The local generator builds a fresh 5-question round.</p>
+            </article>
+            <article class="panel how-card">
+              <span class="step-num">02</span>
+              <div class="how-icon how-icon-cyan"><svg class="icon"><use href="#i-clock"/></svg></div>
+              <h3>Beat the clock</h3>
+              <p>Move between questions, change answers, and lock in before the countdown hits zero. Every question is validated.</p>
+            </article>
+            <article class="panel how-card">
+              <span class="step-num">03</span>
+              <div class="how-icon how-icon-green"><svg class="icon"><use href="#i-trophy"/></svg></div>
+              <h3>Review &amp; climb</h3>
+              <p>Get your score, grade and full answer review instantly. Retry the arena or track your rise in Progress.</p>
+            </article>
+          </div>
+        </section>
+
+        <!-- ================= QUIZ FORGE ================= -->
+        <section class="view" id="view-create" data-view="create">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span> AI Quiz Forge</div>
+              <h2>Generate your next challenge</h2>
+              <p>Configure a round below. Arena AI builds it offline from a curated bank of 45 Java questions &mdash; no paid API, no waiting.</p>
+            </div>
+          </div>
+
+          <div class="forge-layout">
+            <form class="panel forge-panel" id="forgeForm" novalidate>
+              <div class="forge-step">
+                <div class="step-head">
+                  <span class="step-chip">01</span>
+                  <div>
+                    <h3>Choose a topic</h3>
+                    <p>What should this round test?</p>
+                  </div>
+                </div>
+                <div class="topic-grid" role="radiogroup" aria-label="Quiz topic">
+                  <button type="button" class="topic-option is-selected" data-topic="core-java" role="radio" aria-checked="true">
+                    <span class="topic-icon"><svg class="icon"><use href="#i-code"/></svg></span>
+                    <span class="topic-info"><strong>Core Java</strong><small>Syntax, data types, strings &amp; flow</small></span>
+                    <span class="option-tick"><svg class="icon"><use href="#i-check"/></svg></span>
+                  </button>
+                  <button type="button" class="topic-option" data-topic="oop" role="radio" aria-checked="false">
+                    <span class="topic-icon topic-icon-violet"><svg class="icon"><use href="#i-layers"/></svg></span>
+                    <span class="topic-info"><strong>OOP Concepts</strong><small>Classes, inheritance &amp; polymorphism</small></span>
+                    <span class="option-tick"><svg class="icon"><use href="#i-check"/></svg></span>
+                  </button>
+                  <button type="button" class="topic-option" data-topic="collections" role="radio" aria-checked="false">
+                    <span class="topic-icon topic-icon-green"><svg class="icon"><use href="#i-box"/></svg></span>
+                    <span class="topic-info"><strong>Collections &amp; Generics</strong><small>Lists, maps, sets &amp; type-safe code</small></span>
+                    <span class="option-tick"><svg class="icon"><use href="#i-check"/></svg></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="forge-step">
+                <div class="step-head">
+                  <span class="step-chip">02</span>
+                  <div>
+                    <h3>Set the difficulty</h3>
+                    <p>Harder levels give you less time per question.</p>
+                  </div>
+                </div>
+                <div class="difficulty-grid" role="radiogroup" aria-label="Quiz difficulty">
+                  <button type="button" class="difficulty-option is-selected" data-difficulty="easy" role="radio" aria-checked="true">
+                    <span class="diff-name">Easy</span>
+                    <span class="diff-meta"><svg class="icon"><use href="#i-clock"/></svg> 35s / question</span>
+                  </button>
+                  <button type="button" class="difficulty-option" data-difficulty="medium" role="radio" aria-checked="false">
+                    <span class="diff-name">Medium</span>
+                    <span class="diff-meta"><svg class="icon"><use href="#i-clock"/></svg> 30s / question</span>
+                  </button>
+                  <button type="button" class="difficulty-option" data-difficulty="hard" role="radio" aria-checked="false">
+                    <span class="diff-name">Hard</span>
+                    <span class="diff-meta"><svg class="icon"><use href="#i-flame"/></svg> 25s / question</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="forge-facts">
+                <span><svg class="icon"><use href="#i-bolt"/></svg> 5 questions</span>
+                <span><svg class="icon"><use href="#i-list"/></svg> 4 options each</span>
+                <span><svg class="icon"><use href="#i-check"/></svg> Instant review</span>
+              </div>
+
+              <div class="forge-error" id="forgeError" role="alert" hidden></div>
+
+              <button type="submit" class="btn btn-primary btn-lg btn-block" id="generateBtn">
+                <svg class="icon"><use href="#i-sparkles"/></svg> <span id="generateBtnText">Generate Quiz</span>
+              </button>
+              <p class="forge-note"><svg class="icon"><use href="#i-shield"/></svg> Offline AI-style generator powered by a predefined Java question bank.</p>
+            </form>
+
+            <aside class="panel console-panel">
+              <div class="console-head">
+                <div class="console-dots"><span></span><span></span><span></span></div>
+                <span class="console-title">FORGE CONSOLE</span>
+                <span class="pill pill-violet">LOCAL ENGINE</span>
+              </div>
+              <div class="console-body" id="forgeConsole" aria-live="polite"></div>
+              <div class="forge-summary">
+                <div><small>TOPIC</small><strong id="sumTopic">Core Java</strong></div>
+                <div><small>DIFFICULTY</small><strong id="sumDifficulty">Easy</strong></div>
+                <div><small>QUESTIONS</small><strong>5</strong></div>
+                <div><small>TIME LIMIT</small><strong id="sumTimer">02:55</strong></div>
+              </div>
+              <div class="console-bank">
+                <div class="bank-head"><span>QUESTION BANK</span><span>45 curated questions</span></div>
+                <div class="bank-bars">
+                  <span style="--h:62%"></span><span style="--h:84%"></span><span style="--h:48%"></span><span style="--h:92%"></span><span style="--h:70%"></span><span style="--h:55%"></span><span style="--h:88%"></span><span style="--h:64%"></span><span style="--h:78%"></span><span style="--h:44%"></span><span style="--h:90%"></span><span style="--h:58%"></span>
+                </div>
+                <p>3 topics &times; 3 difficulty tiers &times; 5 questions. Question and option order are shuffled for every round.</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ================= QUIZ GAMEPLAY ================= -->
+        <section class="view" id="view-quiz" data-view="quiz">
+          <div class="quiz-top panel">
+            <div class="quiz-badges">
+              <span class="pill pill-violet" id="quizTopicBadge">Core Java</span>
+              <span class="pill pill-cyan" id="quizDifficultyBadge">Easy</span>
+            </div>
+            <div class="quiz-progress-wrap">
+              <div class="progress-meta">
+                <span id="quizProgressText">Question 1 of 5</span>
+                <span id="quizAnsweredText">0 answered</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="quizProgressBar" style="width:0%"></div></div>
+            </div>
+            <div class="timer" id="quizTimer">
+              <div class="timer-top">
+                <svg class="icon"><use href="#i-clock"/></svg>
+                <span id="timerValue">02:55</span>
+              </div>
+              <div class="timer-track"><div class="timer-fill" id="timerBar" style="width:100%"></div></div>
+            </div>
+          </div>
+
+          <div class="panel question-card">
+            <div class="question-top">
+              <span class="question-counter">QUESTION <strong id="questionIndex">01</strong> / <span id="questionTotal">05</span></span>
+              <span class="question-hint">Select one answer</span>
+            </div>
+            <h2 class="question-text" id="questionText"></h2>
+            <div class="options-list" id="optionsList" role="radiogroup" aria-label="Answer options"></div>
+            <div class="quiz-alert" id="quizValidation" role="alert" hidden></div>
+          </div>
+
+          <div class="quiz-nav panel">
+            <button type="button" class="btn btn-ghost" id="prevBtn">
+              <svg class="icon"><use href="#i-arrow-left"/></svg> Previous
+            </button>
+            <div class="palette" id="quizPalette" aria-label="Question navigation"></div>
+            <div class="quiz-nav-right">
+              <button type="button" class="btn btn-ghost" id="nextBtn">
+                Next <svg class="icon"><use href="#i-arrow-right"/></svg>
+              </button>
+              <button type="button" class="btn btn-primary" id="submitBtn">
+                <svg class="icon"><use href="#i-check"/></svg> <span id="submitBtnText">Submit Quiz</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= RESULTS ================= -->
+        <section class="view" id="view-result" data-view="result">
+          <div id="resultContent"></div>
+        </section>
+
+        <!-- ================= PROGRESS ================= -->
+        <section class="view" id="view-progress" data-view="progress">
+          <div class="page-head">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-line"></span> Season Progress</div>
+              <h2>Track your climb</h2>
+              <p>Every completed round is stored in your browser. Review your season goal, performance stats and full quiz history.</p>
+            </div>
+            <button type="button" class="btn btn-danger-ghost btn-sm" id="resetProgressBtn">
+              <svg class="icon"><use href="#i-refresh"/></svg> Reset Progress
+            </button>
+          </div>
+          <div id="progressContent"></div>
+        </section>
+
+        <footer class="site-foot">
+          <span>QUIZ ARENA &middot; Java OOP Micro Project</span>
+          <span>Core Java + vanilla HTML/CSS/JS &middot; No frameworks</span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

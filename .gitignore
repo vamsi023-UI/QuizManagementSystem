@@ -1,0 +1,4 @@
+# Compiled Java classes
+out/
+out-*/
+*.class

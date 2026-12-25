@@ -1,0 +1,288 @@
+@startuml QuizArenaClassDiagram
+' QUIZ ARENA - UML class diagram (PlantUML)
+' Render with PlantUML, VS Code PlantUML extension, or https://www.plantuml.com/plantuml
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #F7F5FF
+  BorderColor #6D4AFF
+  HeaderBackgroundColor #E9E2FF
+  ArrowColor #3F3A66
+}
+skinparam enum {
+  BackgroundColor #EFFFFF
+  BorderColor #0891B2
+  HeaderBackgroundColor #D8F8FC
+}
+skinparam interface {
+  BackgroundColor #FFF7E6
+  BorderColor #D97706
+  HeaderBackgroundColor #FFE9BC
+}
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #B59B00
+}
+
+title QUIZ ARENA - Class Diagram
+
+' ===================== People =====================
+abstract class Person {
+  - name : String
+  # Person(name : String) throws InvalidQuizException
+  + getName() : String
+  + {abstract} getRole() : String
+}
+
+class Admin {
+  + Admin(name : String) throws InvalidQuizException
+  + getRole() : String
+}
+
+class Student {
+  + Student(name : String) throws InvalidQuizException
+  + getRole() : String
+}
+
+' ===================== Questions and quizzes =====================
+class Question {
+  + {static} OPTION_COUNT : int = 4
+  - questionText : String
+  - options : String[4]
+  - correctOption : int
+  + Question(questionText : String, options : String[], correctOption : int) throws InvalidQuizException
+  + getQuestionText() : String
+  + getOptions() : String[]
+  + getOption(optionNumber : int) : String
+  + getCorrectOption() : int
+  + getCorrectAnswer() : String
+  + isCorrect(optionNumber : int) : boolean
+}
+
+enum Topic {
+  CORE_JAVA
+  OOP
+  COLLECTIONS
+  - key : String
+  - label : String
+  - tagline : String
+  + getKey() : String
+  + getLabel() : String
+  + getTagline() : String
+  + {static} fromKey(key : String) : Topic throws InvalidQuizException
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+  - key : String
+  - label : String
+  - secondsPerQuestion : int
+  + getKey() : String
+  + getLabel() : String
+  + getSecondsPerQuestion() : int
+  + {static} fromKey(key : String) : Difficulty throws InvalidQuizException
+}
+
+class Quiz {
+  - {static} nextQuizNumber : int = 1
+  - quizId : String
+  - topic : Topic
+  - difficulty : Difficulty
+  - questions : List<Question>
+  - timeLimitSeconds : int
+  + Quiz(topic : Topic, difficulty : Difficulty, questions : List<Question>) throws InvalidQuizException
+  + getQuizId() : String
+  + getTopic() : Topic
+  + getDifficulty() : Difficulty
+  + getQuestions() : List<Question>
+  + getQuestionCount() : int
+  + getTimeLimitSeconds() : int
+}
+
+class QuestionBank {
+  - pools : Map<String, List<Question>>
+  + QuestionBank()
+  + generateQuestions(topic : Topic, difficulty : Difficulty, count : int, random : Random) : List<Question> throws InvalidQuizException
+  + poolSize(topic : Topic, difficulty : Difficulty) : int
+  + totalQuestions() : int
+}
+
+' ===================== Evaluation and results =====================
+interface Evaluator {
+  + evaluate(student : Student, questions : List<Question>, selectedAnswers : List<Integer>) : QuizResult throws InvalidQuizException
+}
+
+class ScoreEvaluator {
+  + evaluate(student : Student, questions : List<Question>, selectedAnswers : List<Integer>) : QuizResult throws InvalidQuizException
+}
+
+class AnswerReview {
+  + {static} UNANSWERED : int = 0
+  - question : Question
+  - selectedOption : int
+  - correct : boolean
+  + AnswerReview(question : Question, selectedOption : int) throws InvalidQuizException
+  + getQuestion() : Question
+  + getSelectedOption() : int
+  + getCorrectOption() : int
+  + getSelectedAnswer() : String
+  + getCorrectAnswer() : String
+  + isCorrect() : boolean
+}
+
+class QuizResult {
+  - {static} nextResultId : int = 1
+  - resultId : int
+  - studentName : String
+  - reviews : List<AnswerReview>
+  - totalQuestions : int
+  - correctAnswers : int
+  - percentage : double
+  - grade : Grade
+  + QuizResult(studentName : String, reviews : List<AnswerReview>) throws InvalidQuizException
+  + getResultId() : int
+  + getStudentName() : String
+  + getReviews() : List<AnswerReview>
+  + getTotalQuestions() : int
+  + getCorrectAnswers() : int
+  + getWrongAnswers() : int
+  + getPercentage() : double
+  + getGrade() : Grade
+  + {static} getTotalResultsCreated() : int
+}
+
+enum Grade {
+  A
+  B
+  C
+  D
+  F
+  - description : String
+  + getDescription() : String
+  + {static} fromPercentage(percentage : double) : Grade
+}
+
+' ===================== Generic storage =====================
+class DataStore<T> {
+  - items : List<T>
+  + add(item : T) : void
+  + get(index : int) : T
+  + remove(index : int) : T
+  + getAll() : List<T>
+  + size() : int
+  + isEmpty() : boolean
+}
+
+' ===================== Manager and exception =====================
+class QuizManager {
+  + {static} GENERATED_QUESTION_COUNT : int = 5
+  - questionStore : DataStore<Question>
+  - resultStore : DataStore<QuizResult>
+  - quizStore : DataStore<Quiz>
+  - evaluator : Evaluator
+  - questionBank : QuestionBank
+  - random : Random
+  + QuizManager()
+  + QuizManager(evaluator : Evaluator)
+  + QuizManager(evaluator : Evaluator, questionBank : QuestionBank, random : Random)
+  + addQuestion(question : Question) : void throws InvalidQuizException
+  + deleteQuestion(questionNumber : int) : Question throws InvalidQuizException
+  + getQuestions() : List<Question>
+  + getQuestionCount() : int
+  + hasQuestions() : boolean
+  + submitQuiz(student : Student, answers : List<Integer>) : QuizResult throws InvalidQuizException
+  + createGeneratedQuiz(topic : Topic, difficulty : Difficulty) : Quiz throws InvalidQuizException
+  + getQuiz(quizId : String) : Quiz throws InvalidQuizException
+  + submitGeneratedQuiz(quizId : String, studentName : String, answers : List<Integer>) : QuizResult throws InvalidQuizException
+  + getResults() : List<QuizResult>
+}
+
+class InvalidQuizException extends Exception {
+  + InvalidQuizException(message : String)
+}
+
+' ===================== Entry points =====================
+class QuizApp {
+  - input : InputHelper
+  - quizManager : QuizManager
+  - admin : Admin
+  + QuizApp(scanner : Scanner)
+  + {static} main(args : String[]) : void
+  + run() : void
+}
+
+class InputHelper {
+  - scanner : Scanner
+  + InputHelper(scanner : Scanner)
+  + readLine(prompt : String) : String
+  + readNonEmptyLine(prompt : String) : String
+  + readIntInRange(prompt : String, min : int, max : int) : int
+}
+
+class QuizArenaServer {
+  + {static} DEFAULT_PORT : int = 8080
+  - {static} STATIC_FILES : Map<String, String>
+  - quizManager : QuizManager
+  - webDirectory : Path
+  + QuizArenaServer(webDirectory : Path)
+  + {static} main(args : String[]) : void
+  - handleRequest(exchange : HttpExchange) : void
+  - handleGenerate(exchange : HttpExchange) : void
+  - handleSubmit(exchange : HttpExchange) : void
+  - serveStatic(exchange : HttpExchange, path : String) : void
+}
+
+' ===================== Relationships =====================
+Person <|-- Admin
+Person <|-- Student
+
+Evaluator <|.. ScoreEvaluator
+Exception <|-- InvalidQuizException
+
+QuizManager o-- "1" QuestionBank : uses
+QuizManager o-- "1" Evaluator : evaluates through
+QuizManager o-- "1" DataStore<Question> : questionStore
+QuizManager o-- "1" DataStore<QuizResult> : resultStore
+QuizManager o-- "1" DataStore<Quiz> : quizStore
+QuizManager ..> Quiz : creates / finds
+QuizManager ..> QuizResult : stores
+QuizManager ..> Topic
+QuizManager ..> Difficulty
+
+QuestionBank "1" o-- "45" Question : pools
+QuestionBank ..> Topic
+QuestionBank ..> Difficulty
+QuestionBank ..> Question : copies + shuffles options
+
+Quiz "1" *-- "5" Question
+Quiz --> Topic
+Quiz --> Difficulty
+
+ScoreEvaluator ..> AnswerReview : creates
+ScoreEvaluator ..> QuizResult : creates
+AnswerReview --> Question
+QuizResult "1" *-- "1..*" AnswerReview
+QuizResult --> Grade
+
+QuizArenaServer --> QuizManager
+QuizArenaServer ..> InvalidQuizException : catches -> HTTP 400
+QuizApp --> QuizManager
+QuizApp --> Admin
+QuizApp --> InputHelper
+
+note bottom of InvalidQuizException
+  Checked custom exception thrown by Person, Question,
+  AnswerReview, QuizResult, Quiz, ScoreEvaluator,
+  QuestionBank, Topic, Difficulty and QuizManager.
+end note
+
+note right of QuizArenaServer
+  Serves web/index.html, styles.css, app.js, favicon.svg
+  POST /api/generate  -> question JSON without answers
+  POST /api/submit    -> evaluated result JSON
+end note
+@enduml
