@@ -27,11 +27,15 @@ import java.util.concurrent.Executors;
  *
  * Run from the project root:
  *   java -cp out QuizArenaServer
- * Optional custom port:
- *   java -cp out QuizArenaServer 8081
+ *
+ * Port selection (the server always binds to 0.0.0.0 so hosts like Render can reach it):
+ *   1. Command-line argument, e.g. "java -cp out QuizArenaServer 8081"
+ *   2. PORT environment variable (used by Render and other cloud platforms)
+ *   3. Default 8080 for local development
  */
 public class QuizArenaServer {
 
+    private static final String BIND_HOST = "0.0.0.0";
     private static final int DEFAULT_PORT = 8080;
     private static final int MAX_BODY_BYTES = 32 * 1024;
 
@@ -52,18 +56,12 @@ public class QuizArenaServer {
     }
 
     public static void main(String[] args) {
-        int port = DEFAULT_PORT;
-        if (args.length > 0) {
-            try {
-                port = Integer.parseInt(args[0]);
-            } catch (NumberFormatException e) {
-                System.out.println("Invalid port: " + args[0] + ". Please provide a number such as 8080.");
-                return;
-            }
-            if (port < 1 || port > 65535) {
-                System.out.println("Port must be between 1 and 65535.");
-                return;
-            }
+        int port;
+        try {
+            port = resolvePort(args);
+        } catch (IllegalArgumentException e) {
+            System.out.println("ERROR: " + e.getMessage());
+            return;
         }
 
         Path webDirectory = Paths.get("web").toAbsolutePath().normalize();
@@ -76,9 +74,10 @@ public class QuizArenaServer {
 
         HttpServer server;
         try {
-            server = HttpServer.create(new InetSocketAddress(port), 0);
+            // Bind to 0.0.0.0 so the server is reachable through Render's router (and locally via localhost).
+            server = HttpServer.create(new InetSocketAddress(BIND_HOST, port), 0);
         } catch (IOException e) {
-            System.out.println("ERROR: Could not start the server on port " + port + ". " + e.getMessage());
+            System.out.println("ERROR: Could not start the server on " + BIND_HOST + ":" + port + ". " + e.getMessage());
             System.out.println("Try another port, for example: java -cp out QuizArenaServer " + (port + 1));
             return;
         }
@@ -91,9 +90,37 @@ public class QuizArenaServer {
 
         System.out.println("==================================================");
         System.out.println("   QUIZ ARENA is running!");
-        System.out.println("   Open in your browser: http://localhost:" + port);
+        System.out.println("   Listening on: http://" + BIND_HOST + ":" + port);
+        System.out.println("   Local URL:    http://localhost:" + port);
         System.out.println("   Press Ctrl+C to stop the server.");
         System.out.println("==================================================");
+    }
+
+    // Port precedence: command-line argument > PORT environment variable > default 8080.
+    private static int resolvePort(String[] args) {
+        if (args.length > 0) {
+            return parsePort(args[0], "command-line argument");
+        }
+        String envPort = System.getenv("PORT");
+        if (envPort != null && !envPort.trim().isEmpty()) {
+            return parsePort(envPort, "PORT environment variable");
+        }
+        return DEFAULT_PORT;
+    }
+
+    private static int parsePort(String rawValue, String source) {
+        int port;
+        try {
+            port = Integer.parseInt(rawValue.trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                    "Invalid port from " + source + ": '" + rawValue + "'. Provide a number such as 8080.");
+        }
+        if (port < 1 || port > 65535) {
+            throw new IllegalArgumentException(
+                    "Port from " + source + " must be between 1 and 65535 (got " + port + ").");
+        }
+        return port;
     }
 
     // ------------------------------------------------------------------
